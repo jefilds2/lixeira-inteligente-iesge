@@ -1,0 +1,14 @@
+# Arquivos internos de planejamento e suporte local
+/contexto_lixeira_inteligente_site.md
+/README.txt
+/src/lixeira inteligente.png
+
+# Dependências e artefatos locais
+node_modules/
+dist/
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#020817" />
+  <meta name="description" content="Experiência 3D interativa de uma lixeira inteligente." />
+  <title>Lixeira Inteligente // Sistema 3D</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>window.__introStartedAt = Date.now();</script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="hud hud-top">
+      <div class="system-id">
+        <div class="logo-cube" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </div>
+        <div>
+          <span class="micro">PROJETO SUSTENTABILIDADE - IESGE 2026</span>
+          <strong>LIXEIRA INTELIGENTE</strong>
+          <div class="header-developer" aria-label="Créditos do desenvolvimento web">
+            <span>DESENVOLVEDOR DO SITE:</span>
+            <b>Jefferson Miranda</b>
+            <i aria-hidden="true">|</i>
+            <a href="https://www.instagram.com/jeffemaker/" target="_blank" rel="noopener noreferrer">Instagram: @jeffemaker</a>
+            <i aria-hidden="true">|</i>
+            <a href="https://wa.me/5533987494050" target="_blank" rel="noopener noreferrer">WhatsApp: (33) 9 8749-4050</a>
+          </div>
+          <div class="header-developer header-ideator" aria-label="Créditos da idealização do projeto">
+            <span>IDEALIZADOR DO PROJETO:</span>
+            <b>Johnnathan Miranda de Matos</b>
+            <i aria-hidden="true">|</i>
+            <span>Engenheiro Mecânico e Professor</span>
+            <i aria-hidden="true">|</i>
+            <a href="https://wa.me/5533998029618" target="_blank" rel="noopener noreferrer">WhatsApp: (33) 9 9802-9618</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <span><i class="status-dot"></i> SISTEMA ONLINE</span>
+        <span class="desktop-only">MODO: INSPEÇÃO 3D</span>
+      </div>
+    </header>
+
+    <aside class="hud hud-left">
+      <span class="micro">CONTROLES DO MODELO 3D</span>
+      <div class="control-block">
+        <button id="resetView" class="hud-button">01&nbsp;&nbsp;CENTRALIZAR MODELO</button>
+        <button id="toggleLid" class="hud-button">02&nbsp;&nbsp;ABRIR TAMPA AUTOMÁTICA</button>
+        <button id="explodeView" class="hud-button">03&nbsp;&nbsp;VER PEÇAS SEPARADAS</button>
+      </div>
+      <div class="readout">
+        <span>COMO EXPLORAR</span>
+        <b>MOUSE OU TOQUE</b>
+        <small>Arraste para girar o modelo<br>Use a roda ou pinça para aproximar<br>Aponte para o sensor para abrir</small>
+      </div>
+    </aside>
+
+    <aside class="hud hud-right">
+      <div class="telemetry">
+        <span class="micro">TELEMETRIA SIMULADA</span>
+        <div class="metric sensor-distance"><span>DISTÂNCIA DA MÃO AO SENSOR</span><small>Detecta a mão em até 20 cm</small><b id="proxValue">--- cm</b></div>
+        <div class="metric"><span>OCUPAÇÃO DO RECIPIENTE</span><small>Valor demonstrativo</small><b>38%</b></div>
+        <div class="bar"><i style="width:38%"></i></div>
+        <div class="metric"><span>STATUS DA TAMPA</span><b id="lidStatus">FECHADA</b></div>
+      </div>
+    </aside>
+
+    <div class="hero-copy">
+      <h1>LIXEIRA<br><em>INTELIGENTE</em></h1>
+      <p>Explore o sistema em 3D. Clique nos componentes destacados para entender como cada parte participa da automação.</p>
+    </div>
+
+    <div id="hint" class="interaction-hint">
+      <span class="mouse-icon"></span>
+      <div><b>INSPECIONE O MODELO</b><small>Aproxime o cursor do sensor</small></div>
+    </div>
+
+    <div id="hotspots" class="hotspots" aria-hidden="true">
+      <button class="hotspot" data-part="sensor"><span></span><label>SENSOR</label></button>
+      <button class="hotspot" data-part="mechanism"><span></span><label>MECANISMO</label></button>
+      <button class="hotspot" data-part="lid"><span></span><label>TAMPA</label></button>
+      <button class="hotspot" data-part="body"><span></span><label>ESTRUTURA</label></button>
+      <button class="hotspot" data-part="bin"><span></span><label>RECIPIENTE</label></button>
+    </div>
+
+    <section id="infoPanel" class="info-panel" aria-hidden="true">
+      <button id="closePanel" class="close-panel" aria-label="Fechar painel">×</button>
+      <div class="panel-index" id="panelIndex">COMPONENTE // 01</div>
+      <h2 id="panelTitle">Sensor de proximidade</h2>
+      <p id="panelText"></p>
+      <div class="panel-specs" id="panelSpecs"></div>
+      <div class="panel-footer">CLIQUE FORA OU PRESSIONE ESC PARA FECHAR</div>
+    </section>
+
+    <footer class="hud hud-bottom">
+      <span>PROJETO: SUSTENTABILIDADE E RECICLAGEM</span>
+      <span class="desktop-only">CURSO TÉCNICO // EXPERIÊNCIA DIGITAL INTERATIVA</span>
+      <span>3D ENGINE: WEBGL</span>
+    </footer>
+
+    <div id="loading" class="loading" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="intro-shell">
+        <header class="intro-brand">
+          <div class="intro-logo-wrap">
+            <img src="src/logo_IESGE.jpg" alt="Logo do IESGE" />
+          </div>
+          <div>
+            <span class="intro-eyebrow">IESGE APRESENTA</span>
+            <strong>Instituto de Ensino e Gestão Educacional</strong>
+          </div>
+        </header>
+
+        <main class="intro-content">
+          <section class="intro-project">
+            <span class="intro-eyebrow">TECNOLOGIA A SERVIÇO DA CIDADE</span>
+            <h2 id="introTitle">Lixeira Inteligente<br><em>com Tampa Automática</em></h2>
+            <p>Projeto desenvolvido por alunos do Curso Técnico em Mecânica, unindo automação, sustentabilidade e engenharia aplicada ao espaço urbano.</p>
+          </section>
+
+          <section class="intro-instructions" aria-label="Instruções para explorar o modelo">
+            <span class="intro-eyebrow">COMO EXPLORAR</span>
+            <div class="intro-instruction-list">
+              <div><b>01</b><span><strong>Gire o modelo</strong>Arraste com o mouse ou deslize o dedo.</span></div>
+              <div><b>02</b><span><strong>Aproxime a câmera</strong>Use a roda do mouse ou o gesto de pinça.</span></div>
+              <div><b>03</b><span><strong>Descubra as peças</strong>Toque nos marcadores para abrir a ficha técnica.</span></div>
+            </div>
+          </section>
+        </main>
+
+        <address class="intro-contact">
+          <div>
+            <span>ENDEREÇO</span>
+            <strong>R. das Palmeiras, 73, Colina Verde I<br>Guanhães/MG — CEP 39740-000</strong>
+          </div>
+          <a href="tel:+553334212160">
+            <span>TELEFONE</span>
+            <strong>(33) 3421-2160</strong>
+          </a>
+          <a href="https://www.iesge.com.br/" target="_blank" rel="noopener noreferrer">
+            <span>SITE OFICIAL</span>
+            <strong>iesge.com.br</strong>
+          </a>
+        </address>
+
+        <section class="intro-developer" aria-label="Desenvolvimento web por Jefferson Miranda">
+          <div class="intro-developer-mark" aria-hidden="true">JM</div>
+          <div class="intro-developer-copy">
+            <span>DESENVOLVIMENTO WEB E EXPERIÊNCIA 3D</span>
+            <strong>Jefferson Miranda</strong>
+          </div>
+          <div class="intro-developer-links">
+            <a href="https://www.instagram.com/jeffemaker/" target="_blank" rel="noopener noreferrer">
+              <span>INSTAGRAM</span><b>@jeffemaker</b>
+            </a>
+            <a href="https://wa.me/5533987494050" target="_blank" rel="noopener noreferrer">
+              <span>WHATSAPP</span><b>(33) 9 8749-4050</b>
+            </a>
+          </div>
+        </section>
+
+        <section class="intro-developer intro-ideator" aria-label="Idealização do projeto por Johnnathan Miranda de Matos e turma de Mecânica">
+          <div class="intro-developer-mark" aria-hidden="true">JMM</div>
+          <div class="intro-developer-copy">
+            <span>IDEALIZADOR DO PROJETO</span>
+            <strong>Johnnathan Miranda de Matos</strong>
+            <small>Engenheiro Mecânico e Professor · Idealização com a turma do Curso Técnico em Mecânica</small>
+          </div>
+          <div class="intro-developer-links">
+            <a href="https://wa.me/5533998029618" target="_blank" rel="noopener noreferrer">
+              <span>WHATSAPP</span><b>(33) 9 9802-9618</b>
+            </a>
+          </div>
+        </section>
+
+        <footer class="intro-footer">
+          <div class="intro-progress" aria-hidden="true"><i></i></div>
+          <div class="intro-footer-row">
+            <span id="introStatus"><i class="loader-ring"></i> PREPARANDO EXPERIÊNCIA 3D</span>
+            <button id="skipIntro" type="button" disabled>PULAR INTRODUÇÃO</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    // Failsafe: informa uma falha real sem encerrar a introdução antes do 3D estar pronto.
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var loader = document.getElementById('loading');
+        if (loader && !loader.classList.contains('hidden')) {
+          if (typeof THREE === 'undefined') {
+            loader.classList.add('has-error');
+            var status = document.getElementById('introStatus');
+            if (status) status.textContent = 'FALHA AO CARREGAR O MOTOR 3D — VERIFIQUE A CONEXÃO';
+          }
+        }
+      }, 5000);
+    });
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
